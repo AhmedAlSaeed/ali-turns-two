@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f1e6d2">
+<title>Ali Turns Two</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #ece0ca; overscroll-behavior: none; }
+  body { display: flex; flex-direction: column; font-family: Georgia, 'Times New Roman', serif; color: #5a4535; }
+  main { flex: 1; min-height: 0; display: grid; place-items: center; padding: 8px; touch-action: pan-y; }
+  img { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; border-radius: 3px;
+        box-shadow: 0 10px 40px -18px rgba(70, 50, 30, .6); user-select: none; -webkit-user-drag: none; }
+  nav { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 6px 14px calc(10px + env(safe-area-inset-bottom)); }
+  button { font: inherit; font-size: 1rem; min-width: 96px; min-height: 44px; border: 1px solid #cdbb9c; border-radius: 999px;
+           background: #f7efdf; color: #5a4535; }
+  button:disabled { opacity: .35; }
+  span { font-size: .95rem; }
+</style>
+</head>
+<body>
+<main id="stage"><img id="page" alt="Ali Turns Two" draggable="false"></main>
+<nav><button id="prev" aria-label="Previous page">‹ Back</button><span id="count"></span><button id="next" aria-label="Next page">Next ›</button></nav>
+<script>
+  const pages = ["pages/01.webp","pages/02.webp","pages/03.webp","pages/04.webp","pages/05.webp","pages/06.webp","pages/07.webp","pages/08.webp","pages/09.webp","pages/10.webp","pages/11.webp","pages/12.webp","pages/13.webp","pages/14.webp","pages/15.webp","pages/16.webp","pages/17.webp","pages/18.webp","pages/19.webp"];
+  const img = document.getElementById('page');
+  const count = document.getElementById('count');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  let i = Math.max(0, Math.min(pages.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(pages.length - 1, n));
+    img.src = pages[i];
+    img.alt = 'Page ' + (i + 1) + ' of ' + pages.length;
+    count.textContent = (i + 1) + ' / ' + pages.length;
+    prev.disabled = i === 0;
+    next.disabled = i === pages.length - 1;
+    history.replaceState(null, '', '#' + (i + 1));
+    if (pages[i + 1]) new Image().src = pages[i + 1];
+  }
+  prev.onclick = () => show(i - 1);
+  next.onclick = () => show(i + 1);
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') show(i + 1);
+    if (e.key === 'ArrowLeft') show(i - 1);
+  });
+  let x0 = null, y0 = 0;
+  addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(dx < 0 ? i + 1 : i - 1);
+  }, { passive: true });
+  show(i);
+</script>
+</body>
+</html>
